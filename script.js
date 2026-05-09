@@ -1,74 +1,69 @@
-// Wait for DOM to load
+// Voyageur - Luxury Travel Script
 document.addEventListener('DOMContentLoaded', () => {
     
-    // Sticky Header Effect
-    const header = document.getElementById('header');
-    
+    // Sticky Header
+    const header = document.querySelector('header');
     window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
+        if (window.scrollY > 100) {
             header.classList.add('scrolled');
         } else {
             header.classList.remove('scrolled');
         }
     });
 
-    // Mobile Menu Toggle
-    const menuIcon = document.getElementById('menu-icon');
-    const navLinks = document.querySelector('.nav-links');
-    const navContainer = document.querySelector('.navbar');
-    let isMenuOpen = false;
+    // Scroll Reveal
+    const revealElements = document.querySelectorAll('.reveal');
+    const checkReveal = () => {
+        revealElements.forEach(el => {
+            const elTop = el.getBoundingClientRect().top;
+            if (elTop < window.innerHeight - 100) {
+                el.classList.add('active');
+            }
+        });
+    };
+    
+    window.addEventListener('scroll', checkReveal);
+    checkReveal();
 
-    menuIcon.addEventListener('click', () => {
-        isMenuOpen = !isMenuOpen;
-        
-        if (isMenuOpen) {
-            menuIcon.innerHTML = "<i class='bx bx-x'></i>";
-            navContainer.classList.add('nav-active');
-            
-            // Re-show links for mobile menu
-            navLinks.style.display = 'flex';
-        } else {
-            menuIcon.innerHTML = "<i class='bx bx-menu'></i>";
-            navContainer.classList.remove('nav-active');
-            
-            // Reset to default css state (hidden on mobile)
-            setTimeout(() => {
-                navLinks.style.display = '';
-            }, 400); // slightly longer timeout to match slower luxury transition
+    // Active Link
+    const currentPage = location.pathname.split('/').pop() || 'index.html';
+    const navLinks = document.querySelectorAll('.nav-links a');
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentPage) {
+            link.classList.add('active');
         }
     });
 
-    // Close mobile menu when clicking a link
-    const links = document.querySelectorAll('.nav-links a');
-    links.forEach(link => {
-        link.addEventListener('click', () => {
-            if (isMenuOpen) {
-                menuIcon.click();
-            }
+    // Form Handling
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
             
-            // Active link highlighting
-            links.forEach(l => l.classList.remove('active'));
-            link.classList.add('active');
+            submitBtn.innerHTML = 'Processing request...';
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                submitBtn.innerHTML = 'Thank you. We will contact you shortly.';
+                submitBtn.style.background = '#064e3b';
+                form.reset();
+                
+                setTimeout(() => {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    submitBtn.style.background = '';
+                }, 4000);
+            }, 2000);
         });
     });
 
-    // Handle form submission (Prevent default for demo)
-    const bookingForm = document.querySelector('.booking-form');
-    bookingForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const location = document.getElementById('location').value;
-        
-        if(location) {
-            alert(`Our concierge will begin crafting your journey to ${location}...`);
-        } else {
-            alert('Please select a dream destination to begin.');
-        }
-    });
-
-    // Set today's date as min for checkin dates
-    const datesInput = document.getElementById('dates');
-    if(datesInput) {
-        const today = new Date().toISOString().split('T')[0];
-        datesInput.min = today;
+    // Mobile Menu (Demo)
+    const menuIcon = document.getElementById('menu-icon');
+    if (menuIcon) {
+        menuIcon.addEventListener('click', () => {
+            alert('The exclusive mobile menu is reserved for our distinguished guests.');
+        });
     }
 });
